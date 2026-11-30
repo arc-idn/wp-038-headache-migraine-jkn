@@ -1,0 +1,51 @@
+# Introduction {#sec-intro}
+
+## Headache and migraine {#sec-intro-disease}
+
+**Headache disorders are among the most common conditions worldwide, and migraine ranks second as a cause of disability and first among young women [@steiner2020].** A review of population studies estimated global prevalence at `r N$stov_any$text` for active headache disorder, `r N$stov_mig$text` for migraine, `r N$stov_tth$text` for tension-type headache and `r N$stov_h15$text` for headache on at least 15 days a month [@stovner2022]. The Global Burden of Disease Study 2016 estimated `r N$gbd_mig$text` billion people with migraine and `r N$gbd_tth$text` billion with tension-type headache. Migraine caused `r N$gbd_yld_m$text` million years lived with disability, compared with `r N$gbd_yld_t$text` million for tension-type headache, because migraine has a much higher disability weight [@gbd2016headache].
+
+**Migraine is two to three times more common in women than in men, and the prevalence peaks in middle life.** Women report longer attacks, a higher risk of headache recurrence and more disability, and migraine is underdiagnosed in men [@vetvik2017]. In a survey of United States households, the one-year prevalence of migraine was `r N$lip_prev$text` (`r N$lip_f$text` in women and `r N$lip_m$text` in men), with lower prevalence in adolescents and people older than 60 years [@lipton2007].
+
+**Many people with migraine qualify for preventive treatment, although few use the treatment, and only a small share has the chronic form.** In the same survey, `r N$lip_offer$text` of people with migraine met the criteria for an offer of preventive treatment, while `r N$lip_use$text` of all people with migraine used a daily preventive medicine [@lipton2007]. The prevalence of chronic migraine, a form with frequent headache days, is typically between `r N$nat_lo$text` and `r N$nat_hi$text` [@natoli2010].
+
+**Diagnosis of primary headache rests on the clinical history, and a minority of patients have a secondary headache requiring examination or imaging.** The International Classification of Headache Disorders sets the criteria for headache disorders [@ichd3]. A systematic review of screening questions found that migraine is identified accurately when three or four of five features are present (pulsating quality, a duration of 4 to 72 hours, one-sided location, nausea and disabling intensity). No clinical feature was useful for ruling out a serious intracranial abnormality [@detsky2006]. The SNNOOP10 list identifies red flags for secondary headache. A screening tool based on the list could reduce unneeded neuroimaging and cost [@do2019]. The Choosing Wisely list of the American Headache Society advises against neuroimaging in patients with stable headaches that meet the criteria for migraine, and against computed tomography (CT) when magnetic resonance imaging (MRI) is available, except in emergency settings [@loder2013].
+
+**Headache is associated with other diseases, and most of the cost of headache falls outside the health system.** Migraine is linked with a wide range of psychiatric disorders, including depression and anxiety [@minen2016]. A meta-analysis found an association between migraine and ischaemic stroke, with a pooled adjusted odds ratio of `r N$spec_or$text` [@spector2010]. In a survey in eight European countries, the mean annual cost per person with migraine was `r N$linde_cost$text`, and indirect costs from work absence and reduced productivity accounted for `r N$linde_ind$text` of the cost [@linde2012]. In the United States, the prevalence of migraine rose as household income fell, and the higher incidence in the lower income groups was compatible with social causation [@stewart2013].
+
+**In Indonesia, general practitioners are expected to manage migraine and tension-type headache fully, and studies of physicians describe gaps in diagnosis and access.** A qualitative needs assessment in Indonesian primary care identified short consultations and a lack of structured diagnostic tools as limits on history taking. The assessment also found inconsistent use of red flags and limited knowledge of secondary headache and medication-overuse headache [@madjid2026]. In a web survey of `r N$rat_n$text` physicians in Southeast and East Asia, including Indonesia, `r N$rat_clin$text` reported too few neurology and headache clinics. The physicians perceived that about `r N$rat_diag$text` of patients were correctly diagnosed with migraine before specialist consultation and that `r N$rat_delay$text` of patients had a diagnostic delay of more than one year [@rattanawong2026].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+Indonesia's national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for primary care and hospital services and is the country's route to universal health coverage [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a sample of members for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including diagnosis, length of stay, admission severity group, payment package (INA-CBG, the Indonesian case-based groups) and amount paid. Primary-care claims record each contact and the diagnosis. The membership file records each member's segment, residence and registered facility.
+
+Claims record contacts only with services that file a claim. Claims do not record the number of days with headache, medicines prescribed or bought, or the effect of headache on work. People who treat headache at home, buy medicine without a consultation or are not enrolled do not appear. A claims study therefore describes patients with headache served by JKN, not headache in the population.
+
+Little is known from JKN claims about how many patients with headache or migraine the scheme serves, who the patients are, how often the headache is coded as a symptom and not as a disorder, where the patients receive care, how often imaging is named, what the care costs and whether access is equal across membership segments. The prevalence figures in @sec-intro-disease describe headache in the community, but do not count the patients in the paper.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The questions cover the number of patients served and comparison with community headache prevalence, patient characteristics and residence, headache recording and return visits, care settings, referral and distance between home and facility, imaging, admissions, deaths in hospital and other diseases recorded, spending, and equality across membership segments and provinces. @sec-framework explains what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with headache does JKN serve each year, has the number changed from 2015 to 2024, and how does the number compare with the prevalence of headache in the community?",
+    "Who are the patients by sex, age, membership segment, ward class and island, and where do the patients live?",
+    "How is the headache recorded: which diagnostic codes, how many patients carry the symptom code, and how often do the patients return?",
+    "Where is the care delivered: in primary care, in hospital outpatient clinics, in the emergency department or in admissions, for how long, and in which hospitals?",
+    "How are patients referred to hospital, and how far from the home is the registered facility?",
+    "How often is a CT scan or MRI named in hospital claims, how severe are the admissions, how many end in death in hospital, and which other diseases are recorded?",
+    "What do the claims cost JKN, on which services and packages, and how concentrated is the spending?",
+    "Are the patients spread equally across membership segments and provinces?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Headache means the codes G43 (migraine), G44 (other headache syndromes, including tension-type headache) and R51 (headache) of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. R51 is a symptom code and not a diagnosis of a headache disorder. *Source:* this study.
+
+Except where the text gives a sample count, the estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members. The paper does not estimate the incidence or the prevalence of headache in Indonesia.

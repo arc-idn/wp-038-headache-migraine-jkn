@@ -1,0 +1,63 @@
+# Methods {#sec-methods}
+
+## Design and units of analysis {#sec-methods-design}
+
+The study uses descriptive claims analysis. The paper interprets the exhibits against the hypotheses in @sec-framework without attributing cause. Each exhibit names one of the paper's three units of analysis. A **patient** is a person counted once in tables on the cohort, diagnostic groups, characteristics, care pathway, contact frequency, other diseases, cost per patient and equity measures. A **claim** or **contact** is one service. A patient with several visits therefore appears several times in tables on utilisation, referral, imaging named in the package text and cost by service. An **inpatient claim** is one hospital admission, the unit used in tables on length of stay, severity group and case fatality.
+
+## Weighting and rates {#sec-methods-weights}
+
+Every estimate is weighted by PSTV15, the projection weight of the regular sample. The sample count appears beside the weighted count when the sample count helps judge precision. The annual **served rate** is the weighted number of patients with a contact in the year per 100,000 members of the national scheme in the same year, using the national social security council totals. The **cumulative served rate** for a group, such as a segment, province or island, divides the group's weighted patient count over the ten years by the group's weighted member count in the sample file. The cumulative rate is therefore higher than the rate for one year, and the two rates are not compared. A **stable cohort** consists of patients whose first contact was in 2016 or earlier and whose last contact was in 2023 or later. The stable cohort checks how patients accrue over the years.
+
+## Diagnostic groups, contact frequency and imaging {#sec-methods-groups}
+
+The most specific code sets the patient's diagnostic group, ranked from migraine (G43) to other headache syndromes (G44) to the symptom code R51, so a patient with a G43 claim and an R51 claim belongs to the migraine group. **Contact frequency** has two proxies. Management intensity is the number of primary-care contacts per patient in a year among patients with a primary-care contact that year. The **frequency proxy of chronic headache** marks a patient with headache visits on four or more distinct dates in at least one calendar year. The proxy measures how often a patient consults, not the days with headache. **Continuity** measures the number of calendar years with a claim and the interval between successive hospital visits. Both measures depend on the years covered by the sample, so a patient who enters late has fewer years. **Imaging** is a hospital claim whose package text names a CT scan or MRI, counted among patients with a hospital contact from 2017. Claims record no clinical indication, so the measure cannot distinguish appropriate imaging from imaging that guidelines advise against.
+
+## Other diseases {#sec-methods-comorbid}
+
+Ten groups of other diseases (depression, anxiety, hypertension, vertigo and dizziness, sleep disorder, sinusitis, stroke, dyspepsia and reflux, diabetes and refractive error) come from the first diagnosis field and list of secondary diagnoses in patients' hospital claims. Only patients with a hospital claim can carry a disease because the extracted primary-care claims include only claims carrying a headache code. The disease-group count table covers five of the ten groups (depression, anxiety, hypertension, vertigo and dizziness, and sleep disorder) among patients with a hospital claim. The first diagnosis field is empty in 2015 and 2016, so disease data for 2015 and 2016 rely on the list of secondary diagnoses alone, and every share is a lower bound.
+
+## Cost and concentration of spending {#sec-methods-cost}
+
+The cost of each hospital claim carrying a headache code in any diagnosis position is the verified amount (FKL48), weighted by PSTV15 and expressed in IDR billion. The amount covers the whole claim, including the part treating another disease, so the sum across claims is an **upper bound** of the cost attributable to headache. The cost excludes primary care because primary-care claims in the sample carry no amount. The **concentration of spending** ranks patients by the sum of the verified amount across each patient's claims. The measure reports the share of the weighted amount accounted for by the costliest 1, 5, 10 and 20 per cent of weighted patients with an amount above zero.
+
+## Equity measures {#sec-methods-equity}
+
+The **representation index** divides a group's share of patients by the group's share of members, so a value above 1 means the group is over-represented. The **inverse care law ratio** divides the cumulative served rate of non-subsidised segments by the rate of the two subsidised segments (PBI, central and regional). A second ratio divides the informal self-paying segment (PBPU) rate by the mean rate of the two subsidised segments [@hart1971]. The **concentration index** is the Kakwani index of the cumulative served rate across the five membership segments. The equity method of ARC ranks the segments from poorest to richest in fixed order (PBI central, PBI regional, PBPU, PPU and non-workers). Membership segment is a proxy of socioeconomic position because claims lack household wealth data, so the concentration index is a secondary measure. The ratio of the subsidised and other segments is the robust signal. A positive index means the served rate is concentrated in the better-off segments. The **age-standardised rate** applies all members' age structure, in four age bands, to each segment's rate.
+
+## Inference {#sec-methods-inference}
+
+The paper reports weighted counts, shares and rates without confidence intervals because the analysis does not estimate sampling variance for the weighted figures. Sample counts alongside weighted counts show where a figure rests on few patients. The paper interprets differences by size and direction and makes no claim of statistical significance or causation for any association.
+
+## Assumptions {#sec-methods-assumptions}
+
+The analysis rests on nine assumptions (@tbl-assumptions). The table explains how each choice affects interpretation, whether the claims dictated the choice or the analysis made the choice.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and what each assumption changes"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  Assumption = c(
+    "The regular sample represents the members of JKN after weighting by PSTV15.",
+    "A claim with a code G43, G44 or R51 marks a patient with headache served by JKN.",
+    "The totals of the national social security council give the members of each year.",
+    "The weighted membership file gives the members for the cumulative rates by group.",
+    "The membership segment is a proxy of socioeconomic position, in a fixed order.",
+    "Four or more visit dates in a year are a proxy of chronic headache.",
+    "A package text that names a CT scan or an MRI marks imaging on the claim, from 2017.",
+    "The verified amount of the whole claim is the cost of a claim with a headache code.",
+    "The age of a patient is the age in the year of the first contact, and the age of a member is the age in 2024."),
+  `What the assumption changes` = c(
+    "Weighted counts, rates and shares describe members and not the people of the sample.",
+    "The symptom code R51 may mark a patient whose headache has another cause, so the number of patients is not the number of people with a headache disorder.",
+    "Rates per 100,000 members would be lower if the weighted membership file were the denominator.",
+    "The cumulative rates would change if members were counted in one year only.",
+    "The concentration index changes with the order, and the ratio of the subsidised and the other segments is the robust signal.",
+    "The share of chronic patients measures how often patients consult and not the days with headache.",
+    "Imaging before 2017 is not measurable, and appropriate imaging is not separated from low-value imaging.",
+    "The cost is an upper bound of the cost of headache.",
+    "Patients look younger than members of the same age because the age of patients is taken earlier."),
+  check.names = FALSE))
+```
+
+*Note.* Equity measures describe differences in the served rate and do not estimate differences in need. *Source:* this study.

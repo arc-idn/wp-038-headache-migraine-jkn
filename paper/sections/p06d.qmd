@@ -1,0 +1,196 @@
+## RQ7: What do the claims cost JKN? {#sec-rq7}
+
+### Spending by year and by service {#sec-rq7-spend}
+
+**The verified amount of hospital claims with a headache code rose from IDR `r N$cost15$text` billion in 2015 to IDR `r N$cost24$text` billion in 2024, with a dip in 2020 and 2021. The ten-year amount is IDR `r N$cost_total$text` billion, an upper bound.** The amount fell from IDR `r N$cost19$text` billion in 2019 to IDR `r N$cost20$text` billion in 2020 and IDR `r N$cost21$text` billion in 2021, then rose to IDR `r N$cost22$text` billion in 2022 (@fig-cost-year). The mean claim amounts in 2015 and 2024 were IDR `r N$mean15$text` and IDR `r N$mean24$text`, with corresponding medians of IDR `r N$med15$text` and IDR `r N$med24$text`. The total therefore rose mainly because the number of claims in the sample increased from `r N$claims15$text` in 2015 to `r N$claims24$text` in 2024. Each amount covers the whole claim, so each is an upper bound of the cost attributable to headache (@sec-methods-cost).
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: "**The verified amount of the hospital claims with a headache code rose from 2015 to 2024, with a dip in 2020 and 2021.** Weighted verified amount (FKL48) of the hospital claims that carry a headache code in any diagnosis position, in each year. Unit: IDR billion. Each amount is an upper bound, because a claim with a headache code counts at the full amount of the claim. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure H1: JKN headache spend per year in billion rupiah (FKL48, weighted). Reads A$cost_year; adds sheet H1_cost_year to the workbook.
+cy <- A$cost_year
+addXL("H1_cost_year", cy)
+ggplot(cy, aes(yr, total_bil_idr)) + geom_col(fill = NAVY, width = .66) +
+  geom_text(aes(label = fmt(total_bil_idr)), vjust = -0.5, size = 2.8, color = NAVY, fontface = "bold") +
+  yrx() + scale_y_continuous(expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "IDR billion") + th()
+```
+
+**Admissions carry `r N$cs_inp_share$text` of the verified amount although admissions are `r N$inp_claims_share$text` of hospital claims with an amount. Claims naming imaging carry `r N$cs_img_share$text` of the verified amount.** The mean amount was IDR `r N$cs_inp_mean$text` for an admission, IDR `r N$cs_out_mean$text` for an outpatient claim without imaging and IDR `r N$cs_img_mean$text` for a claim naming imaging (@tbl-cost-setting). Admissions account for the highest-cost part of care. Outpatient claims carry `r N$cs_out_share$text` of the amount despite making up the large majority of claims.
+
+```{r}
+#| label: tbl-cost-setting
+#| tbl-cap: "Verified amount of the hospital claims with a headache code by service category. Unit: claims in the sample; IDR billion (weighted); IDR per claim"
+# Table H2: cost by service category (claims that name imaging, admissions, outpatient claims). Reads A$cost_setting; adds sheet H2_cost_setting to the workbook.
+cs <- A$cost_setting
+gtab(cs |> mutate(kategori = dl(kategori)), "H2_cost_setting", dec2 = "total_bil_idr",
+     labels = c(kategori = "Service category", n_claims = "Claims (sample)", total_bil_idr = "Verified amount (IDR billion)", mean_cost = "Mean amount of a claim (IDR)"), raw = cs)
+```
+
+*Note.* The verified amount for the whole claim is an upper bound of the cost attributable to headache. All claims naming imaging are outpatient claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Concentration and packages {#sec-rq7-conc}
+
+**A small share of patients carries a large share of the verified amount: the costliest 1% hold `r N$par1$text`, the costliest 10% hold `r N$par10$text` and the costliest 20% hold `r N$par20$text`.** The shares cover weighted patients with a verified amount above zero, who are the patients with a hospital claim (@fig-pareto). The package for minor chronic diseases, other, ranks first by verified amount, with IDR `r N$cbg1_bil$text` billion across `r N$cbg1_n$text` claims. The package for migraine and other headache of mild severity ranks second, with IDR `r N$cbg2_bil$text` billion across `r N$cbg2_n$text` claims and a mean claim amount of IDR `r N$cbg2_mean$text` (@tbl-cbg). Most packages with the largest amounts are not headache packages because a claim with a headache code in a secondary position counts in full under the package for the main condition.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The costliest 10 per cent of the patients carry nearly half of the verified amount.** Share of the verified amount held by the costliest 1, 5, 10 and 20 per cent of the weighted patients with a verified amount. Unit: per cent of the verified amount. Each amount is an upper bound of the cost attributable to headache. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure H3: cost concentration, the share of spend carried by the top 1, 5, 10 and 20 per cent of patients. Reads A$pareto; adds sheet H3_pareto to the workbook.
+pa <- A$pareto
+addXL("H3_pareto", pa)
+ggplot(pa, aes(factor(top_pct), spend_share)) + geom_col(fill = AMBER, width = .6) +
+  geom_text(aes(label = paste0(spend_share, "%")), vjust = -0.5, size = 3.2, color = NAVY, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, .1))) +
+  labs(x = "Costliest share of the patients, per cent", y = "Per cent of the verified amount") + th()
+```
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The twelve packages with the largest verified amount. Unit: claims in the sample; IDR billion (weighted); IDR per claim"
+# Table H4: the twelve INA-CBG packages with the highest spend, from 2017 (the packages with a text name). Reads A$cbg_top; adds sheet H4_cbg_top to the workbook.
+cb <- A$cbg_top |> filter(!grepl("^[0-9]+$", cbg)) |> head(12)
+gtab(cb, "H4_cbg_top", dec2 = "total_bil_idr",
+     labels = c(cbg = "Package (as named by the payment system)", n_claims = "Claims (sample)", total_bil_idr = "Verified amount (IDR billion)", mean_cost = "Mean amount of a claim (IDR)"), raw = cb)
+```
+
+*Note.* The table includes only packages with a text name and quotes the Indonesian names as written in the payment system. The verified amount covers the whole claim. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ8: Are the patients spread equally across membership segments and provinces? {#sec-rq8}
+
+### Representation against the members {#sec-rq8-repr}
+
+**Formal-sector employees (PPU) are over-represented among patients, with an index of `r N$repr_ppu$text`, while the regional subsidised segment is under-represented, with an index of `r N$repr_apbd$text`.** The representation index is `r N$repr_pbpu$text` for the informal self-paying segment (PBPU), `r N$repr_apbn$text` for the central subsidised segment and `r N$repr_bp$text` for non-workers (@tbl-repr). The island-level index is `r N$repr_java$text` for Java and `r N$repr_malpap$text` for Maluku and Papua. An index above 1 means a group accounts for a larger share of patients than of members.
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of the membership segments and islands: share of the patients divided by share of the members. Unit: per cent of the weighted patients and of the members; index"
+# Table I1: representation index, the share of each group among patients divided by its share of the membership. Reads A$repr_index; adds sheet I1_representation_index to the workbook.
+ri <- A$repr_index |> filter(char %in% c("Segmentasi (Membership)", "Membership Segment", "Pulau", "Island")) |> select(char, level, Overall, GeneralPop, repr) |> arrange(char, desc(repr))
+gtab(ri |> mutate(char = dl(as.character(char)), level = dl(as.character(level))), "I1_representation_index", dec1 = c("Overall", "GeneralPop"), dec2 = "repr", group = "char",
+     labels = c(level = "Group", Overall = "Patients, per cent", GeneralPop = "Members, per cent", repr = "Representation index"), raw = ri)
+```
+
+*Note.* An index above 1 indicates over-representation among patients. The table excludes patients without a membership record. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Provinces {#sec-rq8-prov}
+
+**The cumulative served rate is highest in `r N$sr_hi1$text` and `r N$sr_hi2$text` and lowest in `r N$sr_lo1$text`.** The cumulative rate per 100,000 members is `r N$isl_java$text` in Java, `r N$isl_sum$text` in Sumatra, `r N$isl_sul$text` in Sulawesi, `r N$isl_kal$text` in Kalimantan, `r N$isl_bali$text` in Bali and Nusa Tenggara, and `r N$isl_mal$text` in Maluku and Papua, with the Java rate `r N$isl_ratio$text` times the Maluku and Papua rate (@tbl-srprov, @fig-map). The cumulative rate is the proportion of members ever served over ten years, not the rate for one year. A low provincial rate shows limited access, enrolment or recording, but the claims do not show whether headache burden is lower there.
+
+```{r}
+#| label: tbl-srprov
+#| tbl-cap: "The six provinces with the highest and the four provinces with the lowest cumulative served rate. Unit: weighted patients; weighted members; patients per 100,000 members"
+# Table I2: served headache rate per 100,000 members for each province (highest and lowest). Reads A$served_rate_prov; adds sheet I2_served_rate_prov to the workbook.
+srp <- A$served_rate_prov |> filter(prov_name != "Tidak diketahui", prov_name != "Unknown") |> select(prov_name, island, served_wt, genpop_wt, rate_per100k) |> arrange(desc(rate_per100k))
+srt <- rbind(head(srp, 6), tail(srp, 4))
+gtab(srt |> mutate(island = dl(island)), "I2_served_rate_prov",
+     labels = c(prov_name = "Province", island = "Island", served_wt = "Patients (weighted)", genpop_wt = "Members (weighted)", rate_per100k = "Cumulative served rate per 100,000"), raw = srt)
+```
+
+*Note.* The cumulative served rate divides the weighted count of patients from 2015 to 2024 by the sample file's weighted count of members. The table excludes provinces without a known name. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "**The cumulative served rate is highest in provinces of Java and Sumatra and lowest in Maluku and Papua.** Province map of the cumulative served rate: weighted patients of 2015 to 2024 per 100,000 weighted members. Unit: patients per 100,000 members. A dark province has a high rate of patients served, and the map shows where care is recorded and not where headache is frequent. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.4
+# Figure I1: province map of the served rate per 100,000 members (a detection and access gradient, not burden). Reads A$served_rate_prov, R/arc_map.R and geo/; writes outputs/I_served_rate_map_EN.png and .svg.
+srm <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case = TRUE))
+.m <- tryCatch({ source("R/arc_map.R")
+  arc_map(srm, region = "prov_name", value = "rate_per100k", level = "province", out = file.path(OUT_DIR, "I_served_rate_map_EN"),
+          legend = "Patients per 100,000 members", palette = "navy", collapse_papua = TRUE) }, error = function(e) NULL)
+if (!is.null(.m)) {
+  print(arc_wrap_labels(.m$plot))
+} else {
+  ggplot(head(srm, 15), aes(rate_per100k, reorder(prov_name, rate_per100k))) + geom_col(fill = BLUE) + labs(x = "Patients per 100,000 members", y = NULL) + th()
+}
+```
+
+### Membership segments {#sec-rq8-seg}
+
+**The cumulative served rate is higher in the formal-sector and informal self-paying segments than in the two subsidised segments, and the non-subsidised segments have a rate `r N$icl_agg$text` times the rate of the subsidised segments.** The cumulative rate per 1,000 members is `r N$seg_ppu$text` in the formal-sector segment (PPU), `r N$seg_pbpu$text` in the informal self-paying segment (PBPU), `r N$seg_apbn$text` in the central subsidised segment, `r N$seg_bp$text` among non-workers and `r N$seg_apbd$text` in the regional subsidised segment (@fig-ses). The rate among non-workers is close to the rate in the central subsidised segment, so the ranking does not follow the distinction between subsidised and non-subsidised segments. Age-standardised rates still rank the formal-sector and informal self-paying segments highest and place non-workers, at `r N$std_bp$text` per 1,000 members, above the central subsidised segment, at `r N$std_apbn$text`, so age structure explains part of the low crude rate for non-workers (@tbl-agestd).
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**The formal-sector and informal self-paying segments have the highest cumulative served rates, and the regional subsidised segment has the lowest.** Weighted patients of 2015 to 2024 per 1,000 weighted members, by membership segment. Unit: patients per 1,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure I3: served rate per 1,000 members by membership segment (socioeconomic gradient). Reads A$ses_gradient; adds sheet I3_ses_gradient to the workbook.
+sg <- A$ses_gradient |> mutate(segmen = fct_reorder(segmen, rate_per1000))
+addXL("I3_ses_gradient", A$ses_gradient |> select(segmen, pbi, served_wt, genpop_wt, rate_per1000))
+sg$segmen <- fct_reorder(dl(as.character(sg$segmen)), sg$rate_per1000); sg$pbi <- dl(as.character(sg$pbi))
+ggplot(sg, aes(rate_per1000, segmen, fill = pbi)) + geom_col(width = .66) +
+  geom_text(aes(label = rate_per1000), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(c(AMBER, NAVY), c("Subsidised (PBI)", "Non-PBI")), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients per 1,000 members", y = NULL) + th() + theme(legend.position = "top")
+```
+
+**The rate of patients with a hospital claim shows a steeper gradient than the rate of all patients: the non-subsidised segments have a rate `r N$icl_spec$text` times the rate of the subsidised segments.** The cumulative rate of patients with a hospital claim is `r N$spec_pbpu$text` per 100,000 members in the informal self-paying segment, `r N$spec_ppu$text` in the formal-sector segment, `r N$spec_apbn$text` in the central subsidised segment and `r N$spec_apbd$text` in the regional subsidised segment (@fig-ses-spec). The ratio for all patients is below the ratio for patients with a hospital claim, so the ratio for patients seen only in primary care is below the ratio for all patients.
+
+```{r}
+#| label: fig-ses-spec
+#| fig-cap: "**The rate of patients with a hospital claim is more than three times higher in the segments that are not subsidised than in the subsidised segments.** Weighted patients of 2015 to 2024 with a hospital claim per 100,000 weighted members, by membership segment. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure I3b: hospital headache access per 100,000 members by membership segment. Reads A$ses_gradient_spec; adds sheet I3_ses_gradient_specialist to the workbook.
+sgs <- A$ses_gradient_spec |> mutate(segmen = fct_reorder(segmen, rate_per100k))
+addXL("I3_ses_gradient_specialist", A$ses_gradient_spec |> select(segmen, pbi, spec_wt, genpop_wt, rate_per100k))
+sgs$segmen <- fct_reorder(dl(as.character(sgs$segmen)), sgs$rate_per100k); sgs$pbi <- dl(as.character(sgs$pbi))
+ggplot(sgs, aes(rate_per100k, segmen, fill = pbi)) + geom_col(width = .66) +
+  geom_text(aes(label = rate_per100k), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(c(AMBER, NAVY), c("Subsidised (PBI)", "Non-PBI")), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients with a hospital claim per 100,000 members", y = NULL) + th() + theme(legend.position = "top")
+```
+
+### Formal measures and the provinces by hospital access {#sec-rq8-formal}
+
+**The concentration index of the cumulative served rate is `r N$ci_val$text`, so the rate is concentrated in the better-off segments, and the segment ratios agree.** The ratio of the non-subsidised segments to the subsidised segments is `r N$icl_agg$text`, and the ratio of the informal self-paying segment to the mean of the two subsidised segments is `r N$icl_pbpu$text` (@tbl-equity). Membership segment is a proxy for socioeconomic position, so the index is a secondary measure and the ratios are the more reliable comparison (@sec-methods-equity). Age-standardised rates still rank the formal-sector and informal self-paying segments above the subsidised segments (@tbl-agestd).
+
+```{r}
+#| label: tbl-equity
+#| tbl-cap: "Formal equity measures of the cumulative served rate by membership segment. Unit: index; ratios; patients per 1,000 members"
+# Table I5: formal equity measures (Kakwani concentration index, inverse care law ratios). Reads ci and icl of R/08_equity.R; adds sheet I5_formal_equity to the workbook.
+eqdf <- data.frame(
+  metric = c("Concentration Index (Kakwani), served headache", "Inverse care law: non-PBI / PBI ratio (aggregate)", "Inverse care law: PBPU / mean PBI ratio",
+             "PBI headache rate (per 1,000)", "Non-PBI headache rate (per 1,000)"),
+  value = c(ifelse(is.na(ci$CI), ci$flag, sprintf("%+.3f", ci$CI)), sprintf("%.2f x", icl$icl_aggregate), sprintf("%.2f x", icl$icl_pbpu), sprintf("%.2f", icl$r_pbi), sprintf("%.2f", icl$r_nonpbi)))
+disp <- data.frame(Measure = c("Concentration index (Kakwani) of the cumulative served rate", "Ratio of the segments that are not subsidised to the subsidised segments", "Ratio of the informal self-paying segment to the mean of the subsidised segments",
+                               "Cumulative served rate of the subsidised segments, per 1,000 members", "Cumulative served rate of the segments that are not subsidised, per 1,000 members"), Value = eqdf$value)
+gtab(disp, "I5_formal_equity", raw = eqdf)
+```
+
+*Note.* The concentration index uses membership segment as a proxy for socioeconomic position and follows the fixed order of the equity method of ARC. A positive index means the rate is concentrated in the better-off segments. Claims contain no household wealth. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-agestd
+#| tbl-cap: "Cumulative served rate by membership segment after standardisation for age. Unit: patients per 1,000 members"
+# Table I7: age-standardised served rate by membership segment. Reads A$age_std_seg; adds sheets I7_age_standardised and I7_age_standardised_tab to the workbook.
+ast <- A$age_std_seg |> select(segmen, pbi, std_rate_per1000)
+addXL("I7_age_standardised", ast)
+gtab(ast |> mutate(segmen = dl(as.character(segmen)), pbi = dl(as.character(pbi))), "I7_age_standardised_tab", dec2 = "std_rate_per1000",
+     labels = c(segmen = "Membership segment", pbi = "Subsidy", std_rate_per1000 = "Age-standardised rate per 1,000 members"), raw = ast)
+```
+
+*Note.* For each segment, direct standardisation uses the age structure of all members in four age bands. The analysis uses age at first contact for patients and age in 2024 for members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The rate of patients with a hospital claim is `r N$hosp_hi_ratio$text` times higher in `r N$hosp_hi1$text` than in `r N$hosp_lo1$text`.** The cumulative rate of patients with a hospital claim is highest in `r N$hosp_hi1$text`, at `r N$hosp_hi1_rate$text` per 100,000 members, and lowest in `r N$hosp_lo1$text`, at `r N$hosp_lo1_rate$text` (@tbl-hospprov). The hospital rate shows where patients reach a hospital with a headache code. Claims cannot establish whether hospital supply, enrolment or code recording accounts for the difference.
+
+```{r}
+#| label: tbl-hospprov
+#| tbl-cap: "The five provinces with the highest and the five provinces with the lowest cumulative rate of patients with a hospital claim. Unit: weighted patients; patients per 100,000 members; ratio to the highest rate"
+# Table I4: hospital-access rate per 100,000 by province (highest and lowest, gap ratio). Reads A$spec_rate_prov; adds sheet I4_specialist_deserts to the workbook.
+sdp <- A$spec_rate_prov |> filter(prov_name != "Tidak diketahui", prov_name != "Unknown")
+best <- sdp$rate_per100k[1]
+desert <- sdp |> mutate(gap_vs_top = round(best / rate_per100k, 1)) |> select(prov_name, island, spec_wt, rate_per100k, gap_vs_top)
+dst <- rbind(head(desert, 5), tail(desert, 5))
+gtab(dst |> mutate(island = dl(island)), "I4_specialist_deserts", dec1 = "gap_vs_top",
+     labels = c(prov_name = "Province", island = "Island", spec_wt = "Patients with a hospital claim (weighted)", rate_per100k = "Rate per 100,000 members", gap_vs_top = "Highest rate divided by the rate"), raw = dst)
+```
+
+*Note.* The cumulative rate divides the weighted count of patients with a hospital claim from 2015 to 2024 by the sample file's weighted count of members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.

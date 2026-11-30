@@ -1,0 +1,199 @@
+# Appendix {.unnumbered}
+
+## A.1 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+@tbl-corrections lists the statements and labels of edition 3 that changed in this edition. No number of the tables of the analysis changed. Five choices of the analysis have a wider scope than the earlier labels said, and the choices are sized in Appendix A.5 and left as they were, because the slide deck of the analysis and the headline figures that other analyses quote read the published tables.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against the earlier edition"
+# Table of the corrections, earlier edition to this edition. Reads the register of numbers (R/11_numbers.R); writes nothing.
+cor <- data.frame(
+  `Earlier edition` = c(
+    "Imaging: 'x% of that imaging was in an outpatient context'.",
+    "The table of the primary-care diagnostic composition was titled 'unique FKTP patients'.",
+    "The chart of the referral share stopped in 2023 and the caption said that the referral number is populated only from 2018 to 2023.",
+    "Referral measures were labelled 'headache FKRTL claims'.",
+    "'Served prevalence' for the patients with a claim per 100,000 members.",
+    "Rates by province, island and segment were 'per 100,000 or 1,000 members' without a period.",
+    "Other diseases were 'comorbidities of headache patients', shares of all patients.",
+    "The count of comorbidity groups was 'per patient'.",
+    "The benchmarks of about 10% for migraine and 50% for any headache disorder had no source.",
+    "'Detection inverse care law', 'specialist access' and 'specialist deserts'.",
+    "In-hospital deaths 'indicate dangerous secondary headache (haemorrhage, tumour, central nervous system infection)'.",
+    "'Rising imaging signals an efficiency opportunity', 'clear red-flag protocols could reduce low-value imaging without sacrificing safety'.",
+    "'Burden is likely equal or higher in the less well-off, so the gradient is evidence of under-detection in the poor'.",
+    "'COVID dip' as the label of the fall in 2020 and 2021.",
+    "A slot for the triangulation of the served rate with the burden of disease, left empty.",
+    "The table of the ten provinces with the lowest match of residence and facility showed the province code."),
+  `This edition` = c(
+    paste0(N$img_noadm$text, " of the patients with imaging named had no admission from 2017, and ", N$img_claims_out$text, " of the ", N$img_claims$text, " claims that name imaging are outpatient claims."),
+    "The table counts primary-care contacts, in the sample and weighted, and a patient with several visits appears several times.",
+    paste0("The chart runs from 2018 to 2024, because the referral number is recorded in 2024 as well (", N$ref24$text, "), and the caption says that the number is empty in nearly every claim before 2018."),
+    "The referral measures read all hospital claims of the patients and are labelled so; the claims with a headache code are sized below.",
+    "The 'served rate', the weighted patients with a claim per 100,000 members, which is not the prevalence of headache.",
+    "The 'cumulative served rate': weighted patients of 2015 to 2024 against the weighted members of the sample file.",
+    "The shares divide by all patients, only patients with a hospital claim can carry a disease, and the shares on the patients with a hospital claim are sized below.",
+    "'Per patient with a hospital claim', and the note says that the group of three or more includes patients whose count is missing, sized below.",
+    "The benchmarks stay as rounded values of the earlier editions, and the pooled estimates of the global review (14.0% and 52.0%) are stated beside the benchmarks; the use of the pooled estimates is proposed for the principal investigator.",
+    "'Gradient of the served rate' and 'rate of patients with a hospital claim'; a hospital claim does not identify a specialist, and the claims do not measure the supply of services.",
+    "A death in hospital with a headache code may reflect an underlying disease, because a minority of headaches are secondary, and the claims do not show the disease.",
+    "The share of patients with imaging named is an upper bound of low-value imaging and not a measure of it; the claims carry no clinical indication; the wording on efficiency and red-flag protocols is a proposal.",
+    "The claims cannot show need; the gradient is read as a gradient of access, enrolment or recording.",
+    "The fall coincides with the years of the pandemic, and the claims do not show the cause.",
+    "Moved to the data still required (@sec-required).",
+    "The table shows the name of the province; the code that the lookup does not name is marked."),
+  check.names = FALSE)
+stopifnot(nrow(cor) == N$n_corr$value)   # the count quoted in the revision history
+tab(cor)
+```
+
+*Note.* No number of the tables of the analysis changed, and the 47 sheets of the companion workbook of edition 3 are checked against the workbook of this edition, sheet by sheet. *Source:* this study.
+
+## A.2 Where the exhibits of the earlier edition went {.unnumbered #sec-app-exhibits}
+
+@tbl-exhibit-map lists every exhibit and box of edition 3 and its place in this edition. All `r N$n_exh$text` exhibits and boxes are kept.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and their place in this edition"
+# Table of the exhibit map: every exhibit of the earlier edition and its new place. Reads data/exhibit_map.csv; writes nothing.
+tab(read.csv("data/exhibit_map.csv", check.names = FALSE))
+```
+
+*Note.* A box of the earlier edition is now a paragraph of the text. *Source:* this study.
+
+## A.3 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-qa}
+
+@tbl-qa shows the three arithmetic checks of the tables, and @tbl-parity shows the check of the tables against the engine run of 3 August 2026. The render stops if a check fails.
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables of the analysis"
+# Table: the three arithmetic checks (strata sum, weighted at least raw, Table 1 columns sum to about 100). Reads the table qa of R/08_equity.R; writes nothing.
+tab(qa |> dplyr::mutate(check = c("Patients of the diagnostic groups sum to the cohort", "Weighted count is at least the sample count in each group", "Each characteristic of Table 1 sums to about 100 per cent")),
+    col.names = c("Check", "Observed", "Expected", "Status"), digits = 1)
+```
+
+*Note.* The last check reports the largest deviation from 100 per cent among the characteristics. *Source:* this study.
+
+```{r}
+#| label: tbl-parity
+#| tbl-cap: "Check of the tables of the analysis against the engine run of 3 August 2026"
+# Table: every object of the list A against the object of the same name in the engine run. Reads PARITY of R/05_load.R; writes nothing.
+tab(PARITY |> dplyr::mutate(identical = ifelse(identical, "Identical", "Differs")), col.names = c("Table of the analysis", "Result"))
+```
+
+*Note.* The rows of each table are put in the same order before the comparison, because the database returned the groups in no fixed order. *Source:* this study.
+
+## A.4 Detailed tables behind the text {.unnumbered #sec-app-tables}
+
+```{r}
+#| label: tbl-app-new
+#| tbl-cap: "Patients with a first contact in the year, by year. Unit: weighted patients and patients in the sample"
+# Table: patients with a first contact in each year (2016 onward). Reads A$incidence; adds sheet L0_first_contact_year to the workbook.
+gtab(A$incidence |> mutate(yr = as.character(yr)), "L0_first_contact_year", labels = c(yr = "Year", wt_new = "Patients (weighted)", raw_new = "Patients (sample)"))
+```
+
+*Note.* The 2016 count of first contacts is overstated because the sample begins in 2015. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-contacts
+#| tbl-cap: "Contacts with a headache code by level of care and year. Unit: contacts in the sample and weighted contacts"
+# Table: contacts by care level and year. Reads A$util_year; adds sheet B_contacts_level_year to the workbook.
+uy <- A$util_year |> select(yr, level, raw_visits, wt_visits)
+gtab(uy |> mutate(yr = as.character(yr), level = dl(as.character(level))), "B_contacts_level_year", labels = c(yr = "Year", level = "Level of care", raw_visits = "Contacts (sample)", wt_visits = "Contacts (weighted)"), raw = uy)
+```
+
+*Note.* A patient with several visits appears several times. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-deaths
+#| tbl-cap: "Deaths in hospital among the claims with a headache code, by year. Unit: deaths in the sample; weighted deaths"
+# Table: in-hospital deaths of headache patients per year. Reads A$mort_inhosp; adds sheet F1_deaths_inhospital_year to the workbook.
+gtab(A$mort_inhosp |> mutate(yr = as.character(yr)), "F1_deaths_inhospital_year", labels = c(yr = "Year", raw_deaths = "Deaths (sample)", wt_deaths = "Deaths (weighted)"), raw = A$mort_inhosp)
+```
+
+*Note.* The table counts outpatient and inpatient hospital claims together when a claim carries a headache code and a discharge status of death. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## A.5 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+The appendix quantifies the implications of the analytical choices cited in the text, covering referral measures, the denominator for other diseases, the count of disease groups, attribution of the verified amount, rounding of rates and weights.
+
+### The referral measures on two scopes {.unnumbered #sec-app-referral}
+
+The referral measures cover all patients' hospital claims, including claims for other conditions. @tbl-check-referral compares the measures for all patients' hospital claims and for claims carrying a headache code. The 2024 share of claims with a recorded referral is `r N$ref24$text` for all claims and `r N$ref24_hdr$text` for claims with a headache code, and the geographic distribution of referrals hardly changes.
+
+```{r}
+#| label: tbl-check-referral
+#| tbl-cap: "Referral measures on all hospital claims of the patients and on the hospital claims that carry a headache code. Unit: hospital claims in the sample; per cent"
+# Table: referral measures on the two scopes. Reads the checks of R/10_checks.R; writes outputs/tables/check_referral.csv.
+tab(CK$ref, digits = 1, format.args = list(big.mark = ","))
+```
+
+*Note.* The first two rows show counts, and the other rows report per cent. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The other diseases and their denominator {.unnumbered #sec-app-comorb}
+
+The shares of the other diseases use all patients as the denominator, although only the `r N$n_hosp_pts$text` patients with a hospital claim can have a disease recorded. @tbl-check-comorb also gives shares among patients with a hospital claim. Among patients with a hospital claim, the shares are `r N$cm_dys_h$text` for dyspepsia and reflux and `r N$cm_ht_h$text` for hypertension, compared with `r N$cm_dys$text` and `r N$cm_ht$text` among all patients.
+
+```{r}
+#| label: tbl-check-comorb
+#| tbl-cap: "Share of the patients with each disease on two denominators. Unit: patients in the sample; per cent"
+# Table: other diseases on all patients and on the patients with a hospital claim. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb.csv.
+tab(CK$comorb, digits = 1, format.args = list(big.mark = ","))
+```
+
+*Note.* The analysis counts a disease if a code from the group appears in a hospital claim's first diagnosis field or list of secondary diagnoses. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The count of disease groups and the patients whose count is missing {.unnumbered #sec-app-cc}
+
+The counting rule gives a patient no count when every claim of the patient is empty in one of the five disease groups, and the rule places the patient in the group of three or more. The rule covers `r N$cc_na$text` of the `r N$n_hosp_pts$text` patients with a hospital claim. @tbl-check-cc sets the counts of the paper against the counts that set the missing group to zero, and the group of three or more falls from `r N$cc3$text` to `r N$cc3_alt$text`.
+
+```{r}
+#| label: tbl-check-cc
+#| tbl-cap: "Number of the five disease groups per patient with a hospital claim, as published and without the patients whose count is missing. Unit: patients in the sample; per cent"
+# Table: the count of disease groups as published and with the missing counts set to zero. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb_count.csv.
+tab(CK$cc, digits = 1, format.args = list(big.mark = ","))
+```
+
+*Note.* The first count column shows the paper's counts. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The attribution of the verified amount {.unnumbered #sec-app-cost}
+
+The verified amount covers the whole claim whenever a headache code appears in any diagnosis position. @tbl-check-cost compares the amount for all claims with a headache code with the amount for claims with a headache code as the leading diagnosis. Claims with a headache code as the leading diagnosis make up `r N$lead_share_claims$text` of claims and account for IDR `r N$cost_lead_bil$text` billion, equal to `r N$cost_lead_share$text` of the IDR `r N$cost_total$text` billion upper bound.
+
+```{r}
+#| label: tbl-check-cost
+#| tbl-cap: "Verified amount of the hospital claims by the diagnosis position of the headache code. Unit: hospital claims in the sample; IDR billion (weighted)"
+# Table: verified amount in all claims that carry a headache code and in the claims whose leading diagnosis is a headache code. Reads the checks of R/10_checks.R; writes outputs/tables/check_cost_lead.csv.
+tab(CK$cost_by_lead, digits = 1, format.args = list(big.mark = ","))
+```
+
+*Note.* The leading diagnosis is the first filled field among FKL15A, FKL16, FKL17A and FKL18. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### The inverse care law ratios on rounded and unrounded rates {.unnumbered #sec-app-icl}
+
+The table rounds segment rates to two decimals, but the equity method of ARC advises calculating ratios from unrounded rates. @tbl-check-icl shows that the ratios and the rates are the same with either set of rates, so the rounding changes nothing.
+
+```{r}
+#| label: tbl-check-icl
+#| tbl-cap: "Inverse care law ratios and rates by subsidy on the rounded rates of the table and on the unrounded rates"
+# Table: the equity ratios on the two kinds of rates. Reads the checks of R/10_checks.R; writes outputs/tables/check_icl.csv.
+tab(CK$icl, digits = 2)
+```
+
+*Note.* The rates are patients per 1,000 members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### The weights against the totals of the national scheme {.unnumbered #sec-app-weights}
+
+The weighted membership file uses the latest year each sample member appears and totals `r N$w_members$text` million people, and the national social security council reports `r N$djsn24$text` million members for 2024 (@tbl-check-weights). The cumulative rates by province, island and segment use the weighted file as the denominator, so the cumulative rates are lower than rates based on the council total. The annual rates use the council total.
+
+```{r}
+#| label: tbl-check-weights
+#| tbl-cap: "The weighted membership file against the members reported by the national social security council. Unit: millions of people"
+# Table: the weighted membership file against the council total of 2024. Reads the checks of R/10_checks.R; writes outputs/tables/check_weights.csv.
+tab(CK$weights, digits = 1)
+```
+
+*Note.* Members' ages in the file are for 2024, and patients' ages are for the year of first contact. *Source:* BPJS Kesehatan Sample Data, regular sample; national social security council.

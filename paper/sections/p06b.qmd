@@ -1,0 +1,143 @@
+## RQ4: Where is the care delivered? {#sec-rq4}
+
+### Primary care, hospital care or both {#sec-rq4-levels}
+
+**Most patients were seen only in primary care: `r N$cov_fktp$text` of the weighted patients had claims with a headache code in primary care only, `r N$cov_fkrtl$text` in hospital only and `r N$cov_both$text` at both levels.** The sample includes `r N$n_fktp_claims$text` primary-care contacts and `r N$n_hosp_claims$text` hospital claims with a headache code, so primary care records `r N$fktp_ratio$text` times as many contacts as hospitals (@fig-coverage). More patients had a headache code only in hospital than at both levels, so many patients reach hospital without a headache code in primary care. Because the analysis counts claims with a headache code, patients counted only in primary care may have received hospital care for another cause.
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "**Primary care only is the largest pathway, and hospital care only is the second.** Weighted patients by the level of the claims that carry a headache code, with the share beside each bar. Unit: weighted patients, in millions. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure B2: where patients are served: primary care only, hospital only, or both. Reads A$coverage; adds sheet B2_coverage to the workbook.
+cov <- A$coverage |> mutate(grpc = fct_reorder(grpc, wt))
+addXL("B2_coverage", A$coverage |> select(grpc, raw, wt, pct))
+cov$grpc <- fct_reorder(dl(cov$grpc), cov$wt)
+ggplot(cov, aes(wt, grpc, fill = grpc)) + geom_col(show.legend = FALSE, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(COLS7[1:nrow(cov)], levels(cov$grpc))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+### Hospital outpatient care and admissions {#sec-rq4-setting}
+
+**Outpatient claims are `r N$out_share$text` of the weighted hospital claims with a headache code, and admissions are `r N$inp_share$text`.** The sample includes `r N$n_out$text` outpatient claims and `r N$n_inp$text` admissions with a headache code (@fig-setting). Admissions are few. @sec-rq6-adm describes the severity group, length of stay and deaths in hospital.
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Outpatient claims are about seven in eight of the hospital claims with a headache code.** Weighted hospital claims with a headache code by outpatient or inpatient setting. Unit: weighted claims, in millions. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.4
+# Figure C1: hospital contacts split into outpatient and inpatient. Reads A$setting_split; adds sheet C1_setting to the workbook.
+ss <- A$setting_split
+addXL("C1_setting", ss)
+ss$setting <- fct_reorder(dl(ss$setting), ss$wt)
+ggplot(ss, aes(wt, setting, fill = setting)) + geom_col(show.legend = FALSE, width = .6) +
+  geom_text(aes(label = fmt(wt)), hjust = -0.05, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(c(BLUE, NAVY), levels(ss$setting))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .16))) +
+  labs(x = "Claims (weighted)", y = NULL) + th()
+```
+
+### Public and private hospitals and the emergency department {#sec-rq4-own}
+
+**Private hospitals file `r N$own_priv$text` of the weighted hospital claims with a headache code, and public hospitals file `r N$own_pub$text`.** The sample includes `r N$n_priv$text` claims from private hospitals and `r N$n_pub$text` claims from public hospitals (@tbl-own). The emergency department's share of hospital claims was `r N$igd15$text` in 2015 and `r N$igd24$text` in 2024, with a peak of `r N$igd_max$text` in 2023 (@tbl-ed). The emergency department therefore accounted for about one in five hospital claims at the end of the period. The claims do not show whether the emergency department visit was for headache or another condition.
+
+```{r}
+#| label: tbl-own
+#| tbl-cap: "Hospital claims with a headache code by the ownership of the hospital. Unit: claims in the sample and weighted claims"
+# Table C4: ownership of the hospitals (headache FKRTL claims). Reads A$ownership; adds sheet C4_ownership to the workbook.
+gtab(A$ownership |> mutate(owner = ifelse(owner %in% c("Lainnya", "Other"), "Other or not recorded", dl(owner))), "C4_ownership",
+     labels = c(owner = "Ownership", raw = "Claims (sample)", wt = "Claims (weighted)"), raw = A$ownership)
+```
+
+*Note.* Hospital ownership comes from the claim's ownership code. The group “other or not recorded” contains claims coded as neither public nor private. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-ed
+#| tbl-cap: "Hospital claims with a headache code from the emergency department, by year. Unit: claims in the sample and weighted claims; per cent of the hospital claims"
+# Table C4b: emergency department claims per year (clinic codes 7 and 14). Reads A$emergency_year; adds sheet C4_emergency to the workbook.
+em <- A$emergency_year |> select(yr, raw_igd, tot_fkrtl, wt_igd, pct_igd)
+gtab(em |> mutate(yr = as.character(yr)), "C4_emergency", dec1 = "pct_igd",
+     labels = c(yr = "Year", raw_igd = "Emergency claims (sample)", tot_fkrtl = "Hospital claims (sample)", wt_igd = "Emergency claims (weighted)", pct_igd = "Per cent of hospital claims"), raw = em)
+```
+
+*Note.* The per cent uses claims in the sample as the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ5: How are patients referred, and how far is the registered facility? {#sec-rq5}
+
+### Referral {#sec-rq5-referral}
+
+**A primary-care referral number is recorded on six to seven in ten of patients' hospital claims from 2019 onwards, and community health centres and primary clinics are the referrers named most often.** The share of hospital claims with a recorded referral was `r N$ref18$text` in 2018, `r N$ref19$text` in 2019, `r N$ref20$text` in 2020 and `r N$ref24$text` in 2024 (@fig-refrate). Among claims with a recorded referring facility, `r N$rt_pusk$text` name a community health centre, `r N$rt_klin$text` a primary clinic, `r N$rt_hosp$text` a hospital and `r N$rt_gp$text` a general practitioner (@tbl-referrer). The referral figures cover all patients' hospital claims regardless of headache code, so the figures include referrals for other conditions. For claims with a headache code, the share with a recorded referral was `r N$ref24_hdr$text` in 2024 (Appendix A.5).
+
+```{r}
+#| label: fig-refrate
+#| fig-cap: "**The share of hospital claims with a recorded primary-care referral peaked in 2020 and stood near six in ten from 2022.** Share of all hospital claims of the patients that carry a primary-care referral number (FKP02), from 2018. Unit: per cent of hospital claims in the sample. The referral number is empty in nearly every claim before 2018. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure D1: share of hospital claims with a primary-care referral link (FKP02) per year. Reads A$referral_rate_year; adds sheet D1_referral_rate to the workbook.
+rr <- A$referral_rate_year |> filter(yr >= 2018)
+addXL("D1_referral_rate", A$referral_rate_year)
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_col(fill = TEAL, width = .62) +
+  geom_text(aes(label = paste0(pct_via_fktp, "%")), vjust = -0.5, size = 3, color = NAVY) +
+  scale_x_continuous(breaks = 2018:2024, labels = function(x) paste0("'", substr(x, 3, 4))) +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, .1))) +
+  labs(x = NULL, y = "Per cent via primary care") + th()
+```
+
+```{r}
+#| label: tbl-referrer
+#| tbl-cap: "Type of the referring facility. Unit: hospital claims of the patients in the sample; per cent of the claims with a recorded referring facility"
+# Table D2: type of facility that referred the patient (FKL28). Reads A$referrer_type; adds sheet D2_referrer to the workbook.
+rt <- A$referrer_type |> filter(raw >= 50) |> head(8) |> select(perujuk, raw, pct)
+gtab(rt |> mutate(perujuk = dl(perujuk)), "D2_referrer", dec1 = "pct", labels = c(perujuk = "Referring facility", raw = "Claims (sample)", pct = "Per cent"), raw = rt)
+```
+
+*Note.* The table shows the eight types with at least 50 claims. The per cent uses all claims with a recorded referring facility, including types omitted from the table. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Most referrals stay within the district of the patient.** Among hospital claims with a recorded referral geography, `r N$rg_same$text` recorded referrals within the same district, `r N$rg_cross$text` across districts within a province and `r N$rg_prov$text` across provinces (@tbl-refgeo).
+
+```{r}
+#| label: tbl-refgeo
+#| tbl-cap: "Geography of the referral. Unit: hospital claims of the patients in the sample; per cent"
+# Table D3: referral geography, same district, other district in the province, other province. Reads A$referral_geo; adds sheet D3_referral_geo to the workbook.
+rg <- A$referral_geo
+rgdf <- data.frame(kategori = c("Same district", "Cross-district (same province)", "Cross-province"),
+                   n = c(rg$same_kab, rg$cross_kab, rg$cross_prov), pct = round(100 * c(rg$same_kab, rg$cross_kab, rg$cross_prov) / rg$tot, 1))
+gtab(rgdf |> mutate(kategori = c("Same district", "Other district, same province", "Other province")), "D3_referral_geo", dec1 = "pct",
+     labels = c(kategori = "Referral", n = "Claims (sample)", pct = "Per cent"), raw = rgdf)
+```
+
+*Note.* The claims are the hospital claims of the patients with a recorded geography of the referring facility. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The registered facility {#sec-rq5-facility}
+
+**The registered facility is in the province of residence for `r N$mf_prov$text` of patients' membership records and in the district of residence for `r N$mf_kab$text`.** The share in the district of residence is lowest in a few provinces and for one code unnamed in the province lookup (@tbl-mf, @tbl-mfprov). A registered facility outside the district of residence may mean a long journey to the facility, and the claims do not show whether the patient uses the facility.
+
+```{r}
+#| label: tbl-mf
+#| tbl-cap: "Residence of the member and registered facility. Unit: membership records of the patients; per cent"
+# Table E1: member and registered facility in the same province and district. Reads A$mf_geo; adds sheet E1_member_facility to the workbook.
+mf <- A$mf_geo
+mfdf <- data.frame(metric = c("Headache members (geo recorded)", "% registered facility same province", "% registered facility same district"),
+                   value = c(fmt(mf$tot), paste0(mf$same_prov, "%"), paste0(mf$same_kab, "%")))
+disp <- data.frame(Measure = c("Membership records of the patients with a recorded residence and facility", "Registered facility in the province of residence, per cent", "Registered facility in the district of residence, per cent"),
+                   Value = mfdf$value)
+gtab(disp, "E1_member_facility", raw = mfdf)
+```
+
+*Note.* A membership record represents a member in one year. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-mfprov
+#| tbl-cap: "The ten provinces of residence with the lowest share of registered facilities in the district of residence. Unit: membership records of the patients; per cent"
+# Table E2: the 10 provinces with the lowest residence-facility match (out-of-district proxy). Reads A$mf_geo_prov and the province names of R/01_clean.R; adds sheet E2_out_of_district to the workbook.
+mfp <- A$mf_geo_prov |> arrange(pct_same_kab) |> head(10)
+nm <- CL$prov_lu$prov_name[match(mfp$prov, CL$prov_lu$prov)]
+disp <- data.frame(Province = ifelse(is.na(nm), paste0("Code ", mfp$prov, " (not named in the lookup)"), nm), `Membership records` = mfp$members,
+                   `Registered facility in the district, per cent` = mfp$pct_same_kab, check.names = FALSE)
+gtab(disp, "E2_out_of_district", dec1 = "Registered facility in the district, per cent", raw = mfp)
+```
+
+*Note.* Provinces need at least 50 membership records to appear in the table. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

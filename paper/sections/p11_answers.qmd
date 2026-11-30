@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1: How many patients does JKN serve, and has the number changed?** JKN served `r N$y24$text` weighted patients at `r N$rate24$text` per 100,000 members in 2024, compared with `r N$y15$text` patients at `r N$rate15$text` per 100,000 members in 2015. The number of patients rose by `r N$pat_rise$text` and the membership of the scheme rose by `r N$mem_rise$text`, with a fall in 2020 and 2021. The rate of patients served in 2024 is about one fifth of the benchmark prevalence of migraine alone and about one twenty-fifth of the benchmark prevalence of any headache disorder.
+
+**RQ2: Who are the patients, and where do the patients live?** Women account for `r N$female$text` of patients versus `r N$female_mem$text` of members, and people aged 18 to 59 years account for `r N$pct_18_59$text` of patients versus `r N$mem_18_59$text` of members. Java accounts for `r N$java$text` of patients with a known island, and the provinces with the most patients are `r N$prov1$text`, `r N$prov2$text` and `r N$prov3$text`.
+
+**RQ3: How is the headache recorded, and how often do the patients return?** By diagnostic group, `r N$g_r51$text` of patients were classified under the symptom code R51, `r N$g_g44$text` under other headache syndromes (G44) and `r N$g_g43$text` under migraine (G43). About `r N$single$text` of the weighted patients appear in only one calendar year, and `r N$chronic$text` meet the proxy of four or more visit dates in a year.
+
+**RQ4: Where is the care delivered?** Of the weighted patients, `r N$cov_fktp$text` were seen only in primary care, and outpatient claims account for `r N$out_share$text` of weighted hospital claims. Private hospitals file `r N$own_priv$text` of hospital claims, and the emergency department accounts for `r N$igd24$text` of hospital claims in 2024.
+
+**RQ5: How are patients referred, and how far is the registered facility?** A primary-care referral is recorded on `r N$ref24$text` of the hospital claims of the patients in 2024, and `r N$rg_same$text` of the referrals stay within the district. The registered facility is in the province of residence for `r N$mf_prov$text` of the membership records and in the district of residence for `r N$mf_kab$text`.
+
+**RQ6: How often is imaging named, how severe are the admissions, and which other diseases are recorded?** Claims name a CT scan or MRI for `r N$img_pct$text` of patients with a hospital claim from 2017. The mild severity group accounts for `r N$sev2$text` of admissions, and `r N$cfr$text` of admissions ended in death in hospital. Dyspepsia and reflux (`r N$cm_dys$text` of all patients) and hypertension (`r N$cm_ht$text`) are the other diseases recorded most often, and every share is a lower bound.
+
+**RQ7: What do the claims cost JKN?** The verified amount of the hospital claims was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total$text` billion over the ten years, an upper bound. Admissions carry `r N$cs_inp_share$text` of the amount, and the costliest tenth of the patients carries `r N$par10$text`.
+
+**RQ8: Are the patients spread equally across membership segments and provinces?** No. The cumulative served rate in the segments that are not subsidised is `r N$icl_agg$text` times the rate in subsidised segments, the rate of patients with a hospital claim is `r N$icl_spec$text` times as high, and the cumulative served rate by island ranges from `r N$isl_mal$text` per 100,000 members in Maluku and Papua to `r N$isl_java$text` in Java.

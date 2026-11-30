@@ -1,0 +1,122 @@
+---
+title: "Headache and Migraine in JKN, 2015-2024"
+subtitle: "Patients served by national health insurance: diagnostic coding, primary and hospital care, imaging, cost and equity"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Headache and migraine in JKN, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Headache and migraine in the Indonesian National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-Y-02.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_headache_migraine.qmd, and press Render (or run quarto render report_headache_migraine.qmd in the analysis folder).
+     Output: analysis/report_headache_migraine.html. The numbers behind every exhibit go to analysis/outputs/tables/ (one csv for each), one workbook of
+     them to analysis/outputs/headache_migraine_tables_EN.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render cleans the rows in data/ and computes every table itself, with no database and no password. It takes about two minutes.
+
+FLOW
+  data/*.rds                 raw rows of the BPJS Kesehatan sample (made once by R/00_extract.R, which needs read access to the database)
+  R/01_clean.R               every decision (section 1), cleaning of the claims, the contacts and the patients
+  R/02_tables.R              every table of the claims, in one list A
+  R/13_check_engine.R        check of the tables against the engine run of 3 August 2026 (headache_migraine_jkn_aggregates.rds, read only)
+  R/04_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/05_load.R                runs R/01 and R/02 and the check against the engine run
+  R/06_house.R               chart colours, labels, chart without title, number formats, table helper, helper of the companion tables
+  R/07_text_helpers.R        number register of the text, table helper, run information
+  R/08_equity.R              equity measures and arithmetic checks
+  R/arc_equity.R, R/arc_map.R  the equity method and the province map
+  R/09_framework.R           the conceptual diagram
+  R/10_checks.R              checks of the data and sizing of the choices of the analysis (Appendix A.1)
+  R/11_numbers.R             every number quoted in the text, registered once
+  R/12_workbook.R            companion workbook and csv files
+  R/13_check_edition3.R      optional check of the workbook against the workbook of the edition of 15 October 2026
+  R/14_history.R             rows of the revision history for editions 1 to 3
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_headache_migraine.qmd"))
+source(file.path("R", "04_setup.R"))             # step 4: packages, options, ARC style
+source(file.path("R", "05_load.R"))              # step 5: cleaning, tables and the check against the engine run
+source(file.path("R", "06_house.R"))             # step 6: chart colours, English labels, chart without title, number formats, table helper
+source(file.path("R", "07_text_helpers.R"))      # step 7: number register, table helper, run information
+source(file.path("R", "08_equity.R"))            # step 8: equity measures and arithmetic checks
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "10_checks.R"))            # step 10: checks of the data and sizing of the choices of the analysis
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+source(file.path("R", "14_history.R"))           # step 14: rows of the revision history
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Headache disorders are among the most common and most disabling conditions worldwide, and migraine ranks second among all diseases as a cause of disability and first among young women [@stovner2022; @gbd2016headache; @steiner2020]. Indonesia's national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for primary care and hospital services [@agustina2019]. Little is known from JKN claims about how many patients with headache or migraine the scheme serves, who the patients are, how the headache is coded, where and how often the patients receive care, what the care costs and whether access is equal. The analysis described patients with headache served by JKN from 2015 to 2024 and addressed eight questions on patient numbers and characteristics, diagnostic coding, care, referral, imaging and outcomes, cost and equity.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data, weighted to national projections. The sample included `r N$n_pat$text` patients with a claim coded G43 (migraine), G44 (other headache syndromes, mainly tension-type headache) or R51 (headache recorded as a symptom). Of the patients, `r N$n_hosp_pts$text` had a hospital claim, `r N$n_fktp_pts$text` had a primary-care claim and `r N$n_both_pts$text` had both. The analysis described patients served per 100,000 members and compared patients with all members by sex, age, membership segment and island. The analysis also described diagnostic codes, levels of care, referral, CT scans and magnetic resonance imaging (MRI) named in the package text of hospital claims, admissions, other diseases recorded, the amount verified by BPJS Kesehatan and the concentration of spending. Equity across membership segments was assessed using representation indices, inverse care law ratios and a concentration index. The descriptive analysis compares the exhibits with seven hypotheses stated in the framework.
+
+**Findings.** JKN served `r N$y24$text` weighted patients in 2024, or `r N$rate24$text` per 100,000 members, compared with `r N$y15$text` patients and `r N$rate15$text` per 100,000 members in 2015. The rate fell in 2020 and 2021. By diagnostic group, `r N$g_r51$text` of patients were classified under the symptom code R51, `r N$g_g44$text` under other headache syndromes (G44) and `r N$g_g43$text` under migraine (G43). Women accounted for `r N$female$text` of patients with a known sex, and `r N$cov_fktp$text` of weighted patients were seen only in primary care. A CT scan or MRI was named for `r N$img_pct$text` of patients with a hospital claim from 2017 onward, and every claim naming imaging was an outpatient claim. Of hospital admissions with a headache code, `r N$cfr$text` ended in death in hospital. About seven in ten weighted patients (`r N$single$text`) appeared in only one calendar year. The verified amount of hospital claims was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total$text` billion over the ten years, an upper bound. The costliest 10% of patients carried `r N$par10$text` of the amount. The cumulative served rate in non-subsidised segments was `r N$icl_agg$text` times the rate in subsidised segments.
+
+**Interpretation.** **JKN claims record headache mostly as a symptom, in primary care and among working-age women. The rate of patients served is about one fifth of the benchmark prevalence of migraine alone, so the claims describe care recorded in the scheme and not the burden of headache in the community.** The number of patients is a lower bound because people who treat headache at home or are not enrolled do not appear. The claims record neither the type, the frequency nor the medicines of the headache. Recording diagnoses beyond the symptom code and monitoring the served rate by membership segment and province would enable tracking of headache care.
+
+**Keywords:** headache; migraine; tension-type headache; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06a.qmd >}}
+
+{{< include sections/p06b.qmd >}}
+
+{{< include sections/p06c.qmd >}}
+
+{{< include sections/p06d.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/headache_migraine_tables_EN.xlsx and one csv for each sheet in outputs/tables/).
+write_numbers()
+write_workbook()
+```

@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Headache and Migraine in JKN, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/38/"
+repository-code: "https://github.com/arc-idn/wp-038-headache-migraine-jkn"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Headache disorders are among the most common and most disabling conditions worldwide, and migraine ranks second among all diseases as a cause of disability and first among young women (GBD 2016 Headache Collaborators, 2018; Steiner et al., 2020; Stovner et al., 2022). Indonesia’s national health insurance scheme, Jaminan Kesehatan Nasional (JKN), pays for primary care and hospital services (Agustina et al., 2019). Little is known from JKN claims about how many patients with headache or migraine the scheme serves, who the patients are, how the headache is coded, where and how often the patients receive care, what the care costs and whether access is equal. The analysis described patients with headache served by JKN from 2015 to 2024 and addressed eight questions on patient numbers and characteristics, diagnostic coding, care, referral, imaging and outcomes, cost and equity."
+keywords:
+  - "JKN Services"
+  - "headache"
+  - "migraine"
+  - "served prevalence"
+  - "low-value neuroimaging"
+  - "Choosing Wisely"
+  - "detection and access gradient"
+  - "JKN"
+  - "equity"
+preferred-citation:
+  type: report
+  title: "Headache and Migraine in JKN, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "38"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/38/"
+  license: CC-BY-4.0

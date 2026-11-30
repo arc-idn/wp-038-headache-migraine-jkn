@@ -1,0 +1,9 @@
+# Step 14. Revision history of the earlier editions: the rows of editions 1 to 3 as published. Reads nothing. Used by the revision history of the paper
+# (sections/p10b_history.qmd), which adds the row of this edition from the register of numbers.
+history_rows <- function() {
+  c(
+    r"---(| 1 | 3 August 2026 | First edition. |)---",
+    r"---(| 2 | 8 September 2026 | Executable technical edition: the source code, from the database extraction to every table and figure, is shown with the report; 30 tables and 20 figures unchanged from edition 1. |)---",
+    r"---(| 3 | 15 October 2026 | Cleaning and analysis re-run from the data in the Project Center folder (scripts under Code); ARC house layout in Quarto, with a question per section and tabbed sub-analyses. All 47 sheets of the companion workbook are unchanged from edition 2; the figures are redrawn at the house width from the same data. Corrections: (1) the comorbidity code groups that name two codes (H81 and R42, G47 and F51, J01 and J32, K21 and K30) are now anchored as a whole to the start of the code; before, only the first code was, so the second could match anywhere in the diagnosis text. The counts do not change (vertigo/dizziness 11,910; sleep disorder 1,340; sinusitis 1,966; dyspepsia/GERD 19,164 patients). (2) Cost is now labelled as an upper bound: the verified cost (FKL48) of the whole claim is counted for every claim that carries a headache code in any diagnosis position, so the IDR 5,374 billion for 2015-2024 is an upper bound of the cost attributable to headache (previously shown without this label; values unchanged; see the cost basis box, the chart and table titles and limitation 9). (3) The empty FKL15A field in 2015-2016 (100% of hospital claims) is now stated also for the comorbidity groups, which rest on SDX alone in those years (limitation 3). (4) The closing line no longer describes the old SQL engine, RDS bundle and R Markdown render. |)---"
+  )
+}

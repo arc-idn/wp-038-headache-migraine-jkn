@@ -1,0 +1,72 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-main}
+
+**JKN claims record headache mostly as a symptom code in primary care among working-age women, and the rate of patients served reflects access and recording more than the burden of headache in the community.** The rate of patients served rose from `r N$rate15$text` per 100,000 members in 2015 to `r N$rate24$text` in 2024. The 2024 rate is about one fifth of the benchmark prevalence of migraine alone. The symptom code R51 accounts for `r N$g_r51$text` of the patients, while migraine accounts for `r N$g_g43$text`. Women account for `r N$female$text` of patients compared with `r N$female_mem$text` of members, and `r N$cov_fktp$text` of the weighted patients were seen only in primary care. Of the weighted patients, `r N$single$text` appear in a single calendar year. Admissions are `r N$inp_claims_share$text` of the hospital claims with an amount but carry `r N$cs_inp_share$text` of the verified amount, and the costliest 10% of the patients carry `r N$par10$text` of the amount. The cumulative served rate in the segments that are not subsidised is `r N$icl_agg$text` times the rate in subsidised segments, and the rate of patients with a hospital claim is `r N$icl_spec$text` times as high, so the gradient is steeper in hospital care than across all patients' claims.
+
+## Results by hypothesis {#sec-disc-hypotheses}
+
+@tbl-hypotheses compares the seven hypotheses in @sec-framework with the results. The comparison describes associations in the sample without testing for causation.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, the pattern expected in claims, what the claims show and the reading"
+# Table of the seven hypotheses with the observed figures of the Results. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = paste0("H", 1:7),
+  `Pattern expected in claims` = c(
+    "The symptom code R51 and the code G44 mark most patients, and migraine (G43) marks a small share.",
+    "Women and people aged 18 to 59 years are over-represented against the members.",
+    "Most patients are seen only in primary care; hospital claims are mostly outpatient; admissions are mild, short and rarely fatal.",
+    "A CT scan or MRI is named on a small share of the patients with a hospital claim, mostly in outpatient claims.",
+    "Most patients appear in one year only, contacts are few and a small share meets the frequency proxy of chronic headache.",
+    "Admissions carry most of the verified amount, and a small share of the patients carries a large share.",
+    "The served rate is higher in the segments that are not subsidised and in Java, and differs across provinces."),
+  `What the claims show` = c(
+    paste0("R51 marks ", N$g_r51$text, " of the patients, G44 marks ", N$g_g44$text, " and G43 marks ", N$g_g43$text, "."),
+    paste0("Women are ", N$female$text, " of the patients against ", N$female_mem$text, " of the members; patients aged 18 to 59 years are ", N$pct_18_59$text, " against ", N$mem_18_59$text, "."),
+    paste0(N$cov_fktp$text, " of the patients had primary care only; outpatient claims are ", N$out_share$text, " of hospital claims; ", N$sev2$text, " of admissions are mild, the median stay is three days and ", N$cfr$text, " of admissions ended in death in hospital."),
+    paste0("Imaging is named for ", N$img_pct$text, " of the patients with a hospital claim from 2017, and ", N$img_claims_out$text, " of the claims that name imaging are outpatient claims."),
+    paste0(N$single$text, " of the weighted patients appear in one year only; the median is ", N$mgmt_med$text, " primary-care contact a year; ", N$chronic$text, " meet the proxy."),
+    paste0("Admissions carry ", N$cs_inp_share$text, " of the amount and are ", N$inp_claims_share$text, " of the claims; the costliest 10% of patients carry ", N$par10$text, "."),
+    paste0("The rate of the segments that are not subsidised is ", N$icl_agg$text, " times the rate of the subsidised segments; the rate in Java is ", N$isl_ratio$text, " times the rate in Maluku and Papua.")),
+  Reading = c(
+    "Fits the pattern. The share of migraine is a lower bound.",
+    "Fits the pattern; the age comparison is approximate because the ages are taken at different dates.",
+    "Fits the pattern; deaths in hospital are not zero.",
+    "Fits the pattern; the share is an upper bound of low-value imaging.",
+    "Fits the pattern; the proxy counts visit dates and not days with headache.",
+    "Fits the pattern; the amounts are upper bounds.",
+    "Fits the pattern for the formal-sector and informal self-paying segments; the rate of non-workers is close to the rate of the central subsidised segment."),
+  check.names = FALSE))
+```
+
+*Note.* The comparison describes the sample without testing for causation. *Source:* this study; BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## Comparison with other studies {#sec-disc-compare}
+
+**The dominance of the symptom code agrees with gaps in diagnosis described by Indonesian physicians.** Short consultations and a lack of structured diagnostic tools limit history taking in Indonesian primary care. Clinicians make minimal use of international diagnostic criteria [@madjid2026]. Physicians in a regional survey thought about `r N$rat_diag$text` of patients had received a correct migraine diagnosis before the specialist consultation [@rattanawong2026]. The claims show that most patients carry the symptom code but do not show whether the code is correct, so the claims and the surveys describe the same gap from two sides.
+
+**The share of women is above the share of members but is lower among the patients with a migraine code than a prevalence ratio of two to three would give.** Women account for `r N$fem_mig$text` of patients with a migraine code. A prevalence in women two to three times the prevalence in men [@vetvik2017] would put women's share among patients at `r N$exp_f_lo$text` to `r N$exp_f_hi$text` if women and men with migraine used care in the same way and membership had the sample's sex ratio. The claims cannot explain the lower observed share, and the difference may reflect differences in care use or coding.
+
+**The claims cannot be compared with the use of preventive treatment or with the cost of headache in other countries.** In a survey of United States households, `r N$lip_use$text` of people with migraine used a daily preventive medicine [@lipton2007]. The claims in the regular sample carry no drug names, so the claims cannot measure preventive treatment use. In a survey in eight European countries, `r N$linde_ind$text` of the cost of migraine was indirect cost [@linde2012], so the verified amount of hospital claims describes only a small part of the cost of headache.
+
+**The served rate runs in the opposite direction from the prevalence of migraine by income in the United States, and the direction suggests a gradient of access.** In the United States, migraine prevalence rose as household income fell [@stewart2013], whereas the cumulative served rate in JKN is higher in the formal-sector and informal self-paying segments than in the subsidised segments. The finding from the United States may not hold in Indonesia, and the claims cannot test the finding, so the difference is read as a gradient of access, enrolment or recording and not as a gradient of need. In the regional survey, `r N$rat_clin$text` of physicians reported too few neurology and headache clinics [@rattanawong2026]. The rate of patients with a hospital claim is `r N$hosp_hi_ratio$text` times higher in the province with the highest rate than in the province with the lowest rate. The provincial difference agrees with limited hospital services in some provinces, although claims do not measure service supply.
+
+## Limitations {#sec-disc-limits}
+
+**The claims record the care served and not the headache in the community, so the rate of patients served and the rate by province are not measures of burden.** The rate of patients served in 2024 is about one fifth of the benchmark prevalence of migraine alone. The benchmark is a rounded external figure. The number of patients is a lower bound, because people who treat a headache at home, buy a medicine without a consultation or are not enrolled do not appear.
+
+**The symptom code R51 marks most patients, so the groups cannot separate migraine from tension-type headache and from a secondary headache.** The share of migraine is therefore a lower bound of the share of migraine among the patients, and the figures of the group of migraine describe only the patients whose claim carries the specific code.
+
+**The first diagnosis field is empty in 2015 and 2016 and the package text exists only from 2017, so the series of other diseases and of imaging rest on fewer fields or fewer years.** The case definition reads all diagnosis fields, so the cohort is complete in these years, but the other diseases of 2015 and 2016 rest on the list of secondary diagnoses alone.
+
+**The claims carry no drug names, no clinical indication for imaging and no days with headache, so the proxies of management, imaging and chronic headache describe how often patients consult and what the package text names.** The proxy of chronic headache differs from the clinical definition of chronic migraine, and the share of patients with imaging named does not measure the share of low-value imaging.
+
+**Five measures have a wider scope than the labels suggest, and the paper quantifies the difference and leaves the tables unchanged.** The referral figures cover all patients' hospital claims, including claims without a headache code. The shares of the other diseases use all patients as the denominator, although only patients with a hospital claim can have another disease recorded, and the count of disease groups places patients with a missing count in the group of three or more. The verified amount covers the whole claim, and patient and member ages come from different dates (Appendix A.5). The tables are left unchanged.
+
+**The weighted figures have no confidence intervals, and the equity measures use the membership segment as a proxy of socioeconomic position.** The sample counts identify figures based on few patients. The concentration index changes with the segment order, so the ratio between subsidised and other segments is the robust signal.
+
+## Implications for JKN and programme monitoring {#sec-disc-impl}
+
+The findings suggest four ways to monitor headache care in JKN. All four are proposals. First, the share of patients with the symptom code R51 could serve as an indicator of diagnostic recording, with a target for structured diagnosis in primary care, because the symptom code marks `r N$g_r51$text` of patients and primary care lacks structured diagnostic tools [@madjid2026]. Second, the cumulative served rate by membership segment and province could be reported every year with the same members as the denominator, so that a gradient of access can be followed. Third, monitoring could pair the share of patients with imaging named in hospital claims with records of the red flags justifying imaging, because claims alone cannot separate appropriate from low-value imaging [@loder2013; @do2019]. Fourth, prescriptions for acute and preventive medicines and days with headache could be added to the research data released by BPJS Kesehatan, so the data can describe care for the large majority of patients, who are seen in primary care.

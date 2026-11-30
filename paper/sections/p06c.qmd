@@ -1,0 +1,127 @@
+## RQ6: How often is imaging named, how severe are the admissions, and which other diseases are recorded? {#sec-rq6}
+
+### CT scans and MRI named in hospital claims {#sec-rq6-imaging}
+
+**A CT scan or MRI is named for `r N$img_pct$text` of patients with a hospital claim from 2017, and every hospital claim naming imaging is an outpatient claim.** Of the `r N$img_n_pts$text` patients with a hospital contact from 2017, `r N$img_n$text` had a claim naming a CT scan or MRI in the package text (@tbl-neuro). The sample contains `r N$img_claims$text` claims naming imaging, including `r N$img_claims_out$text` outpatient claims. Among patients with imaging named, `r N$img_noadm$text` had no admission from 2017. The annual share of patients with imaging named rose from `r N$img17$text` in 2017 to `r N$img24$text` in 2024, with a step from `r N$img20$text` in 2020 to `r N$img21$text` in 2021 (@fig-neuroimg). Claims naming imaging account for IDR `r N$img_cost$text` billion of the verified amount, or `r N$img_cost_share$text` of the amount for all hospital claims with a headache code (@tbl-neuro-cost). The amount covers the whole claim. Guidelines advise against neuroimaging for stable headache that meets the criteria for migraine [@loder2013], but claims contain no clinical indication. The share of patients with imaging named is therefore an upper bound of low-value imaging, not a measure of low-value imaging.
+
+```{r}
+#| label: fig-neuroimg
+#| fig-cap: "**The share of patients with a CT scan or MRI named in a hospital claim rose from 2017 to 2024.** Patients with a hospital contact in the year whose package text names a CT scan or an MRI, as a share of the patients with a hospital contact in the year. Unit: per cent of patients in the sample. The package text exists from 2017. The measure does not separate appropriate imaging from imaging that guidelines advise against. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A6: share of patients with a CT scan or MRI on a hospital headache claim per year, 2017 onward (imaging proxy). Reads A$neuroimg_year; adds sheet A6_neuroimaging_year to the workbook.
+ni <- A$neuroimg_year
+addXL("A6_neuroimaging_year", ni)
+ggplot(ni, aes(yr, pct_img)) + geom_col(fill = AMBER, width = .66, alpha = .9) +
+  geom_text(aes(label = paste0(pct_img, "%")), vjust = -0.5, size = 3, color = NAVY, fontface = "bold") +
+  scale_x_continuous(breaks = 2017:2024, labels = function(x) paste0("'", substr(x, 3, 4))) +
+  scale_y_continuous(limits = c(0, max(ni$pct_img) * 1.25), expand = expansion(mult = c(0, .05))) +
+  labs(x = NULL, y = "Per cent of patients with imaging named") + th()
+```
+
+```{r}
+#| label: tbl-neuro
+#| tbl-cap: "Patients with a CT scan or MRI named in a hospital claim, from 2017. Unit: patients in the sample; per cent"
+# Table A6b: imaging overall coverage among the patients with a hospital contact from 2017. Reads A$neuroimg_overall; adds sheet A6_neuroimaging_overall to the workbook.
+no <- A$neuroimg_overall
+nodf <- data.frame(metric = c("Headache patients (FKRTL contact, 2017+)", "Received neuroimaging (CT/MRI)", "% with neuroimaging", "Imaging in outpatient-only context (potential low-value)", "% of imaging that is outpatient-only"),
+  value = c(fmt(no$n_pts), fmt(no$n_img), paste0(no$pct_img, "%"), fmt(no$n_img_outp_only), paste0(no$pct_img_that_is_outp_only, "%")))
+disp <- data.frame(Measure = c("Patients with a hospital contact from 2017", "Patients with a CT scan or MRI named", "Patients with imaging named, per cent of the patients with a hospital contact",
+                               "Patients with imaging named and no admission", "Patients with imaging named and no admission, per cent of the patients with imaging named"), Value = nodf$value)
+gtab(disp, "A6_neuroimaging_overall", raw = nodf)
+```
+
+*Note.* Patients with no admission have hospital outpatient claims and no inpatient claim from 2017. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024.
+
+```{r}
+#| label: tbl-neuro-cost
+#| tbl-cap: "Verified amount of the claims that name imaging against the verified amount of all hospital claims with a headache code, from 2017. Unit: IDR billion (weighted); claims in the sample"
+# Table A6c: imaging against total headache cost per year (2017+), upper bound (full claim cost). Reads A$cost_neuroimg_year; adds sheet A6_neuroimaging_cost to the workbook.
+nct <- A$cost_neuroimg_year |> select(yr, neuroimg_bil, all_hdr_bil, n_neuroimg_claims)
+gtab(nct |> mutate(yr = as.character(yr)), "A6_neuroimaging_cost", dec1 = c("neuroimg_bil", "all_hdr_bil"),
+     labels = c(yr = "Year", neuroimg_bil = "Claims that name imaging (IDR billion)", all_hdr_bil = "All hospital claims with a headache code (IDR billion)", n_neuroimg_claims = "Claims that name imaging (sample)"), raw = nct)
+```
+
+*Note.* The verified amount covers the whole claim, so each amount is an upper bound of the cost attributable to headache or imaging. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15.
+
+### Admissions: severity, length of stay and death in hospital {#sec-rq6-adm}
+
+**Most admissions with a headache code are in the mild severity group, the median stay is three days, and `r N$cfr$text` of admissions ended in death in hospital.** The mild, moderate and severe groups account for `r N$sev2$text`, `r N$sev3$text` and `r N$sev4$text` of admissions, respectively (@tbl-sev). Mean stays are `r N$los_g43$text` days for the migraine group, `r N$los_g44$text` days for the G44 group and `r N$los_r51$text` days for the R51 group, with a median stay of three days in each group (@tbl-los). Class A hospitals have the longest stays, averaging `r N$los_a$text` days compared with `r N$los_c$text` days in class C hospitals (@tbl-los-class). Of the `r N$n_inp$text` admissions in the sample, `r N$n_death$text` ended in death in hospital (@tbl-cfr). A death in hospital with a headache code may reflect an underlying disease because a minority of headaches are secondary [@do2019], but the claims do not show the disease. The membership file records deaths for `r N$deaths_pstv$text` of the `r N$n_pat$text` patients, or `r N$deaths_pct$text` of patients.
+
+```{r}
+#| label: tbl-sev
+#| tbl-cap: "Severity group of the admissions with a headache code. Unit: admissions in the sample and weighted admissions; per cent of the admissions in the sample"
+# Table C3: INA-CBG severity of inpatient stays (FKL23; 2 = mild, 3 = moderate, 4 = severe). Reads A$severity_dist; adds sheets C3_severity and C3_severity_tab to the workbook.
+addXL("C3_severity", A$severity_dist)
+gtab(A$severity_dist |> mutate(severity = dl(severity)), "C3_severity_tab", dec1 = "pct",
+     labels = c(severity = "Severity group", raw = "Admissions (sample)", wt = "Admissions (weighted)", pct = "Per cent"), raw = A$severity_dist)
+```
+
+*Note.* The payment system records the severity group in field FKL23. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-los
+#| tbl-cap: "Length of stay of the admissions by diagnostic group. Unit: days; admissions in the sample"
+# Table C2: inpatient length of stay by diagnostic subgroup (days, mean, median and quartiles). Reads A$los; adds sheet C2_los_subtype to the workbook.
+sl <- A$los |> filter(n_inp >= 20) |> select(grp, n_inp, mean_los, median_los, q1, q3)
+gtab(sl |> mutate(grp = dl(grp)), "C2_los_subtype", dec1 = c("mean_los", "median_los", "q1", "q3"),
+     labels = c(grp = "Diagnostic group", n_inp = "Admissions (sample)", mean_los = "Mean stay", median_los = "Median stay", q1 = "First quartile", q3 = "Third quartile"), raw = sl)
+```
+
+*Note.* Length of stay counts days from admission to discharge for stays of 0 to 365 days. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of stay of the admissions by hospital class. Unit: days; admissions in the sample"
+# Table C2b: inpatient length of stay by hospital class. Reads A$los_class; adds sheet C2_los_class to the workbook.
+lc <- A$los_class |> filter(n_inp >= 20)
+gtab(lc |> mutate(kelas_rs = dl(kelas_rs)), "C2_los_class", dec1 = c("mean_los", "median_los"),
+     labels = c(kelas_rs = "Hospital class", n_inp = "Admissions (sample)", mean_los = "Mean stay", median_los = "Median stay"), raw = lc)
+```
+
+*Note.* The table includes hospital classes with at least 20 admissions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-cfr
+#| tbl-cap: "Admissions with a headache code: deaths in hospital and deaths recorded in the membership file. Unit: admissions and patients in the sample; per cent"
+# Table F1: in-hospital case fatality of headache inpatient stays and deaths recorded in the member file. Reads A$cfr_inp, A$mort_overall; adds sheet F1_cfr_mortality to the workbook.
+ci_ <- A$cfr_inp; mo <- A$mort_overall
+cfrdf <- data.frame(metric = c("Inpatient stays with a headache diagnosis", "In-hospital deaths (FKL14=3)", "Headache inpatient CFR", "Recorded all-cause deaths (PSTV18)", "% cohort (crude)"),
+  value = c(fmt(ci_$n_inp), fmt(ci_$n_death), paste0(ci_$cfr_pct, "%"), fmt(mo$deaths_pstv18), paste0(mo$crude_pct, "%")))
+disp <- data.frame(Measure = c("Admissions with a headache code", "Deaths in hospital", "Case fatality of the admissions, per cent of the admissions", "Deaths recorded in the membership file, patients",
+                               "Deaths recorded in the membership file, per cent of the patients (crude)"), Value = cfrdf$value)
+gtab(disp, "F1_cfr_mortality", raw = cfrdf)
+```
+
+*Note.* Case fatality is measured per hospital claim for an admission, so a patient with several admissions appears several times. The membership file includes all deaths recorded for patients in the sample, regardless of whether death followed a headache claim. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Other diseases recorded {#sec-rq6-comorbid}
+
+**Dyspepsia and reflux (`r N$cm_dys$text`) and hypertension (`r N$cm_ht$text`) are the other diseases recorded most often, and every share is a lower bound.** Each share divides the number of patients with the disease by all `r N$n_pat$text` patients. Only the `r N$n_hosp_pts$text` patients with a hospital claim can have another disease recorded, because primary care claims carry only the headache code (@fig-comorbid). Among patients with a hospital claim, `r N$cm_dys_h$text` have dyspepsia and reflux recorded, `r N$cm_ht_h$text` have hypertension recorded and `r N$cm_ver_h$text` have vertigo and dizziness recorded (Appendix A.5). Claims rarely record depression (`r N$cm_dep$text` of all patients) and rarely record anxiety (`r N$cm_anx$text`), although the literature links headache and psychiatric disorders [@minen2016]. Hospital claims probably under-record psychiatric disorders. Claims record stroke for `r N$cm_str$text` of all patients, and the literature associates migraine with ischaemic stroke [@spector2010], but claims cannot show whether stroke followed headache or headache followed stroke.
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Dyspepsia and reflux and hypertension are the other diseases recorded most often, and every share is a lower bound.** Share of all patients with each disease on a hospital claim. Unit: per cent of all patients in the sample. Only the patients with a hospital claim can carry a disease, and the first diagnosis field is empty in 2015 and 2016. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure G1: the main comorbidities of headache patients (FKL15A and SDX). Reads A$comorbid; adds sheet G1_comorbidity to the workbook.
+cm <- A$comorbid |> mutate(komorbid = fct_reorder(komorbid, n_pts))
+addXL("G1_comorbidity", A$comorbid)
+cm$komorbid <- fct_reorder(dl(cm$komorbid), cm$n_pts)
+ggplot(cm, aes(pct, komorbid)) + geom_col(fill = NAVY, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_x_continuous(expand = expansion(mult = c(0, .16))) +
+  labs(x = "Per cent of all patients", y = NULL) + th()
+```
+
+**Nearly half of the patients with a hospital claim have none of five disease groups recorded.** None of the five groups is recorded for `r N$cc0$text` of the patients with a hospital claim; one group is recorded for `r N$cc1$text`, two groups for `r N$cc2$text` and three or more groups for `r N$cc3$text` (@tbl-cc). The three-or-more group also includes `r N$cc_na$text` patients whose count could not be calculated because every claim for each patient is empty in one disease group. The counting rule assigns patients whose count could not be calculated to the group of three or more (Appendix A.5).
+
+```{r}
+#| label: tbl-cc
+#| tbl-cap: "Number of the five disease groups recorded for each patient with a hospital claim. Unit: patients in the sample; per cent"
+# Table G2: number of comorbidity groups per patient (0, 1, 2, 3+). Reads A$comorbid_count; adds sheet G2_comorbid_count to the workbook.
+gtab(A$comorbid_count |> mutate(n_komorbid = ifelse(n_komorbid == "3+", "Three or more", n_komorbid)), "G2_comorbid_count", dec1 = "pct",
+     labels = c(n_komorbid = "Disease groups recorded", n_pts = "Patients (sample)", pct = "Per cent"), raw = A$comorbid_count)
+```
+
+*Note.* The five groups are depression, anxiety, hypertension, vertigo and dizziness, and sleep disorder. The group of three or more includes patients with a missing count, as described above. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
